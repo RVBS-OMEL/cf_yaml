@@ -23,6 +23,14 @@ this.javaSettings = {
 
 ### How to read a Yaml file and convert it into a Coldfusion variable.
 #### Cfscript syntax
+
+```yaml
+#content of test1.yaml
+last_name: Doe
+first_name: Jane
+age: 28
+```
+
 ```javascript
 //Read a YAML and convert it into a Coldfusion variable
 snake = new cfyaml.SnakeYaml();
@@ -30,6 +38,12 @@ snake = new cfyaml.SnakeYaml();
 //snake = createObject("component", "cfyaml.SnakeYaml").init();
 
 cfvarFromYaml = snake.fromFile( expandPath("./test1.yaml") );
+
+isStruct(cfvarFromYaml) ? true
+structKeyArray( cfvarFromYaml ).len() ? 3 => true
+structKeyExixts( cfvarFromYaml, "last_name" ) &&  cfvarFromYaml["last_name"] == "Doe" ==> true
+structKeyExixts( cfvarFromYaml, "first_name" ) &&  cfvarFromYaml["first_name"] == "Jane" ==> true
+structKeyExixts( cfvarFromYaml, "age" ) &&  cfvarFromYaml["age"] == "28" ==> true
 ```
 #### CFML syntax
 ```xml
