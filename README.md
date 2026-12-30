@@ -4,9 +4,21 @@ cf_yaml helps you use YAML within coldfusion applications.
 It integrates SnakeYaml library. [Click here](https://mvnrepository.com/artifact/org.yaml/snakeyaml) for more information on SnakeYAML
 
 
+### Installation
+
+1. Copy paste the folder called cfyaml at the root of your website.
+```javascript
+You have this folders at your own website root 
+/YOUR_WEBSITE_ROOT
+/YOUR_WEBSITE_ROOT/cfyaml/DumperOptions.cfc
+/YOUR_WEBSITE_ROOT/cfyaml/SnakeYaml.cfc
+/YOUR_WEBSITE_ROOT/cfyaml/libs/snakeyaml/current/
+/YOUR_WEBSITE_ROOT/cfyaml/tags/yaml.cfm
+
+```
 
 
-
+2. Modify your Application.cfc in order for your code to find the java libraries and cf_yaml custom tag.
 ```javascript
 //Application.cfc
 
