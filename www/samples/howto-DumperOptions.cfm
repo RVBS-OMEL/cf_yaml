@@ -44,7 +44,7 @@ writeOutput( "<h1>Output in yaml of cfyaml.DumperOptions component metadata with
 writeOutput( "<pre>" );
 writeOutput( "//snake = new cfyaml.SnakeYaml();");
 writeOutput(chr1310);
-writeOutput("//snake.dump( getComponentMetadata('fyaml.DumperOptions')): ");
+writeOutput("//snake.dump( getComponentMetadata('cfyaml.DumperOptions')): ");
 writeOutput(chr1310);
 writeOutput(chr1310);
 
@@ -58,7 +58,7 @@ writeOutput( "<h1>Output in cfyaml of cfyaml.DumperOptions component metadata wi
 writeOutput( "<pre>" );
 writeOutput( "//snake = new cfyaml.SnakeYaml();");
 writeOutput(chr1310);
-writeOutput("//snake.dump( getComponentMetadata('fyaml.DumperOptions'), {'scalarStyle': 'DOUBLE_QUOTED', 'flowStyle':'block', 'nonPrintableStyle': 'ESCAPE','lineBreak': 'WIN', 'prettyFlow': true } )");
+writeOutput("//snake.dump( getComponentMetadata('cfyaml.DumperOptions'), {'scalarStyle': 'DOUBLE_QUOTED', 'flowStyle':'block', 'nonPrintableStyle': 'ESCAPE','lineBreak': 'WIN', 'prettyFlow': true } )");
 writeOutput(chr1310);
 writeOutput(chr1310);
 
@@ -77,7 +77,15 @@ writeOutput(
 );
 writeOutput( "</pre>" );
 
-
+writeOutput(  "<pre>");
+options.getAvailableOptions().each(
+    (opt)=>{
+        
+        writeOutput(  "|#opt.key#|#opt.cast#|#arrayToList(opt.allowedValues?:[])#|#chr(13)##chr(10)#");
+        
+    }
+);
+writeOutput(  "</pre>");
 writeOutput('<h1>All available options for DumperOptions and their allowed values.</h1>')
 options.getAvailableOptions().each(
     (opt)=>{
