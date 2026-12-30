@@ -1,10 +1,12 @@
 component{
 
     static{
-        static.CLASSPATH_DUMPEROPTIONS              = "org.yaml.snakeyaml.DumperOptions";
-        static.CLASSPATH_DUMPEROPTIONS_LINEBREAK    = "org.yaml.snakeyaml.DumperOptions$LineBreak";
-        static.CLASSPATH_DUMPEROPTIONS_FLOWSTYLE    = "org.yaml.snakeyaml.DumperOptions$FlowStyle";
-        static.CLASSPATH_DUMPEROPTIONS_SCALARSTYLE  = "org.yaml.snakeyaml.DumperOptions$ScalarStyle";
+        static.CLASSPATH_DUMPEROPTIONS                      = "org.yaml.snakeyaml.DumperOptions";
+        static.CLASSPATH_DUMPEROPTIONS_LINEBREAK            = "org.yaml.snakeyaml.DumperOptions$LineBreak";
+        static.CLASSPATH_DUMPEROPTIONS_FLOWSTYLE            = "org.yaml.snakeyaml.DumperOptions$FlowStyle";
+        static.CLASSPATH_DUMPEROPTIONS_SCALARSTYLE          = "org.yaml.snakeyaml.DumperOptions$ScalarStyle";
+        static.CLASSPATH_DUMPEROPTIONS_NONPRINTABLESTYLE    = "org.yaml.snakeyaml.DumperOptions$NonPrintableStyle";
+        static.CLASSPATH_DUMPEROPTIONS_VERSION              = "org.yaml.snakeyaml.DumperOptions$Version";
     }
 
     public DumperOptions function init(){
@@ -20,125 +22,103 @@ component{
         return variables.dumperOptions;
     }
 
-    /**
-    Line breaks
-    */
-
-    public any function setLineBreak( required any type ){
-        
-        var lbClassPath="org.yaml.snakeyaml.DumperOptions$LineBreak";
-        var types = ["MAC","WIN","UNIX","PLATFORM"];
-        
-        switch(arguments.type){
-            case "MAC":
-            case "WIN":
-            case "UNIX":
-                var lb = createObject("java", static.CLASSPATH_DUMPEROPTIONS_LINEBREAK).valueOf( ucase(arguments.type) );
-                local.found=true;
-            break;
-
-            case 4:
-            case "PLATFORM":
-                var lb = createObject("java", static.CLASSPATH_DUMPEROPTIONS_LINEBREAK).getPlatformLineBreak();
-            break;
-
-            case 1:
-            case 2:
-            case 3:
-                var lb = createObject("java", static.CLASSPATH_DUMPEROPTIONS_LINEBREAK).valueOf( local.types[ arguments.type ] );
-            break;
-
-            default:
-                throw( 
-                    type="CFYAML_DUMPEROPTIONS_WRONG_LB_TYPE", 
-                    message="Line break can be 'MAC' (or 1), 'UNIX' (or 2 (default used by SnakeYaml)), 'WIN' (or 3), 'PLATFORM' (or 4 = server platform LB)" 
-                );
-            break;
-        }
-
-        unwrap().setLineBreak( local.lb );
-        return this;
-
+    public struct function getCurrentDumperOptions(){
+        return this.getAvailableOptions().reduce(
+            (res, o)=>{
+                var val = unwrap()[ o['getter'] ]();
+                if( o.type == "complex"  ) {
+                    val = val.name();
+                }
+                res.put( o.key, val  );
+                return res;
+            },
+            {}
+        )
     }
 
-    public string function getLineBreak(){
-        return unwrap().getLineBreak().name();
+    public array function getAvailableOptions(){
+        return [
+            {"type":"simple", "key": "prettyFlow", "setter":"setPrettyFlow", "getter":"isPrettyFlow", "cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "allowReadOnlyProperties", "setter":"setAllowReadOnlyProperties", "getter":"isAllowReadOnlyProperties", "cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "allowUnicode", "setter":"setAllowUnicode","getter":"isAllowUnicode", "cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "canonical", "setter":"setCanonical","getter":"isCanonical", "cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "dereferenceAliases", "setter":"setDereferenceAliases", "getter":"isDereferenceAliases", "cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "explicitEnd", "setter":"setExplicitEnd", "getter":"isExplicitEnd", "cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "explicitStart", "setter":"setExplicitStart", "getter":"isExplicitStart", "cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "indent", "setter":"setIndent​", "getter":"getIndent","cast":"int"},
+            {"type":"simple", "key": "indentWithIndicator", "setter":"setIndentWithIndicator​", "getter":"getIndentWithIndicator","cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "indicatorIndent", "setter":"setIndicatorIndent", "getter":"getIndicatorIndent","cast":"int"},
+            {"type":"simple", "key": "maxSimpleKeyLength", "setter":"setMaxSimpleKeyLength", "getter":"getMaxSimpleKeyLength", "cast":"int"},
+            {"type":"simple", "key": "processComments", "setter":"setProcessComments", "getter":"isProcessComments", "cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "splitLines", "setter":"setSplitLines", "getter":"getSplitLines", "cast":"boolean", "allowedValues"=[true,false]},
+            {"type":"simple", "key": "bestWidth", "setter":"setWidth","getter":"getWidth", "cast":"int"},
+            
+            {"type":"complex", "key": "scalarStyle", 
+                "setter":"setDefaultScalarStyle", "getter":"getDefaultScalarStyle", "cast":"string", 
+                "allowedValues"=["DOUBLE_QUOTED","FOLDED","JSON_SCALAR_STYLE","LITERAL","PLAIN","SINGLE_QUOTED"],
+                "class": static.CLASSPATH_DUMPEROPTIONS_SCALARSTYLE
+            },
+            {"type":"complex", "key": "flowStyle", "setter":"setDefaultFlowStyle", "getter":"getDefaultFlowStyle", "cast":"string", 
+                "allowedValues"=["AUTO", "BLOCK", "FLOW"],
+                "class": static.CLASSPATH_DUMPEROPTIONS_FLOWSTYLE
+
+            },
+            {"type":"complex", "key": "nonPrintableStyle", "setter":"setNonPrintableStyle", "getter":"getNonPrintableStyle", "cast":"string", 
+                "allowedValues"=["BINARY","ESCAPE"],
+                "class": static.CLASSPATH_DUMPEROPTIONS_NONPRINTABLESTYLE
+            },
+            {"type":"complex", "key": "lineBreak", "setter":"setLineBreak", "getter":"getLineBreak", "cast":"string", 
+                "allowedValues"=["MAC","WIN","UNIX","PLATFORM"],
+                class: static.CLASSPATH_DUMPEROPTIONS_LINEBREAK
+            },
+            //{"type":"complex", "key": "version", "setter":"setVersion", "getter":"getVersion", "cast":"", "allowedValues"=["V1_0","V1_1"]}
+        ];
     }
 
 
-    /**
-    Flow style
-    */
+    public DumperOptions function setOptions(
+        struct options = {}
+    ){
 
-    public DumperOptions function setFlowStyle( required any flowStyle){
-
-        var styles = ["AUTO", "BLOCK", "FLOW"];
-
-        switch( arguments.flowStyle ){
-
-            case "AUTO": case "FLOW": case "BLOCK":
-                var name = uCase(arguments.flowStyle);
-            break;
-
-            case 1: case 2: case 3:
-                var name = styles[arguments.flowStyle];
-            break;
-
-            default:
-                throw( 
-                    type="CFYAML_DUMPEROPTIONS_WRONG_FLOW_STYLE", 
-                    message="Flow style can be 'AUTO' (or 1), 'FLOW' (or 2), 'BLOCK' (or 3)" 
-                );
-            break;
-
-        }
-
-        unwrap().setDefaultFlowStyle( createObject( "java", static.CLASSPATH_DUMPEROPTIONS_FLOWSTYLE ).valueOf( local.name ) );
-        return this;
-    }
-
-    public string function getFlowStyle(){
-
-        return unwrap().getDefaultFlowStyle().name();
-    }
-
-    /*
-    Scalar Style
-    */
-
-    public DumperOptions function setScalarStyle( required any style ){
-        
-        var styles = listToArray("DOUBLE_QUOTED,FOLDED,JSON_SCALAR_STYLE,LITERAL,PLAIN,SINGLE_QUOTED");
-
-        if( arrayFindNoCase( styles, arguments.style ) ){
-            unwrap().setDefaultScalarStyle(
-                createObject("java", static.CLASSPATH_DUMPEROPTIONS_SCALARSTYLE).valueOf( ucase(arguments.style) )
-            );
-            return this;
-        }
-
-        if( isNumeric(arguments.style) ){
-            var name="";
-            try{
-                unwrap().setDefaultScalarStyle(
-                    createObject("java", static.CLASSPATH_DUMPEROPTIONS_SCALARSTYLE).valueOf( styles[arguments.style] )
-                );
-            }catch(any e){
-                
+        this.getAvailableOptions()
+        .each(
+            (opt) => {
+                if( structKeyExists( options, arguments.opt.key ) ){
+                    if( opt.type=="simple" ){
+                        this.unwrap()[ arguments.opt['setter'] ]( javacast( arguments.opt['cast'], options[ arguments.opt['key'] ] ) );
+                    }else{
+                        this.setComplexOption( options[ arguments.opt['key'] ], opt );
+                    }                    
+                }
             }
-            return this;
+        );
+        
+        return this;
+    }
+
+    public DumperOptions function setComplexOption( 
+        required string value, 
+        required struct option
+    ){
+        
+
+        if( arrayFindNoCase( arguments.option.allowedValues, arguments.value ) ){
+
+            if( arguments.option.key == "linebreak" && arguments.value == 'PLATFORM' ){
+                var val = createObject("java", option['class'] ).getPlatformLineBreak();
+            }else{
+                var val = createObject("java", option['class'] ).valueOf( ucase(arguments.value) )
+            }
+            unwrap()[ option['setter'] ]( val );
+            
+        }else{
+            throw( 
+                type="CFYAML.DUMPEROPTIONS.INVALID_COMPLEX_OPTION_VALUE", 
+                message="Allowed values for #option.key# are #arrayToList(option.allowedValues)#."
+            );
         }
 
-        throw( 
-            type="CFYAML_DUMPEROPTIONS_WRONG_SCALAR_STYLE", 
-            message="Scalar Style must be one of these values in #serializeJson(styles)#" 
-        );
+        return this;        
     }
-
-    public string function getScalarStyle(){
-
-        return unwrap().getDefaultScalarStyle().name();
-    }
-
-
+    
 }

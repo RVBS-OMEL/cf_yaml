@@ -4,7 +4,7 @@ component{
 	
 	this.javaSettings = {
 		loadPaths: [
-			expandPath( "../libs/snakeyaml/current/" ),
+			expandPath( "/cfyaml/libs/snakeyaml/current/" ),
 		],
 		loadColdFusionClassPath: true,
 		reloadOnChange: true,
@@ -14,6 +14,6 @@ component{
 
 
     this.customTagPaths = "";
-	this.customTagPaths = this.customTagPaths.listAppend( expandPath( "../tags/" ) );
+	this.customTagPaths = this.customTagPaths.listAppend( expandPath( "/cfyaml/tags/" ) );
     
 }
